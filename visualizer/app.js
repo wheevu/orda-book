@@ -246,8 +246,10 @@ function describeEvent(frame) {
 // the position number is the FIFO position the whole page is about. It is
 // written out rather than implied by colour, and a ticket that just gave up
 // size says so in the same row.
-function renderTicket(order, position, filled) {
+function renderTicket(order, position, filled, isNew, animate) {
   const ticket = node("span", "ticket");
+  if (animate && isNew) ticket.classList.add("is-arriving");
+  if (animate && filled > 0n) ticket.classList.add("is-filled");
   ticket.dataset.orderId = order.orderId;
   ticket.append(
     node("span", "ticket-position", String(position)),
@@ -259,19 +261,15 @@ function renderTicket(order, position, filled) {
     delta.setAttribute("aria-hidden", "true");
     ticket.append(node("span", "visually-hidden", `${filled} ${unit} filled on this step`), delta);
   } else {
-    // The slot is always present, empty or not, so a row never shifts sideways
-    // when a fill arrives.
     ticket.append(node("span", "ticket-delta"));
   }
   return ticket;
 }
 
-function renderSideCell(group, cumulative, side, filledById) {
+function renderSideCell(group, cumulative, side, filledById, newOrderIds, animate) {
   const cell = node("div", `side-cell ${side}-side`);
   cell.setAttribute("role", "cell");
   if (cumulative !== null) {
-    // The drawn value stays in the DOM and the accessibility tree, because the
-    // visible label lives inside the chart and screen readers skip that.
     const unit = cumulative === 1n ? "unit" : "units";
     const label = node("span", "depth-value", `${cumulative} ${unit} from the touch`);
     label.dataset.cumulative = cumulative.toString();
@@ -281,7 +279,7 @@ function renderSideCell(group, cumulative, side, filledById) {
   const list = node("span", "ticket-list");
   if (group) {
     for (const [position, order] of group.orders.entries()) {
-      list.append(renderTicket(order, position + 1, filledById.get(order.orderId) ?? 0n));
+      list.append(renderTicket(order, position + 1, filledById.get(order.orderId) ?? 0n, newOrderIds.has(order.orderId), animate));
     }
   }
   cell.append(list);
@@ -613,18 +611,26 @@ function renderBook(frame, previousFrame, animate) {
   // is reserved either way so the caption never changes height.
   deltaNote.classList.toggle("is-shown", filledById.size > 0);
 
+  const previousIds = new Set([...(previousFrame?.bids ?? []), ...(previousFrame?.asks ?? [])].map((o) => o.orderId));
+  const newOrderIds = new Set(
+    [...frame.bids, ...frame.asks]
+      .filter((o) => !previousIds.has(o.orderId) || (frame.event?.kind === "modify" && o.orderId === frame.event.orderId))
+      .map((o) => o.orderId),
+  );
+
   for (const [index, price] of priceLevels.entries()) {
     const row = node("div", "book-row");
     row.setAttribute("role", "row");
     if (animate && touchedPrices.has(price)) row.classList.add("is-touched");
-    const buyCell = renderSideCell(bids.get(price), bidProfile[index], "buy", filledById);
+    if (animate && frame.trades.some((t) => t.price === price)) row.classList.add("is-matched");
+    const buyCell = renderSideCell(bids.get(price), bidProfile[index], "buy", filledById, newOrderIds, animate);
     const bidBand = node("span", "chart-cell chart-cell-buy");
     bidBand.setAttribute("aria-hidden", "true");
     const priceCell = node("span", "price-cell", price);
     priceCell.setAttribute("role", "cell");
     const askBand = node("span", "chart-cell chart-cell-ask");
     askBand.setAttribute("aria-hidden", "true");
-    const sellCell = renderSideCell(asks.get(price), askProfile[index], "sell", filledById);
+    const sellCell = renderSideCell(asks.get(price), askProfile[index], "sell", filledById, newOrderIds, animate);
     row.append(buyCell, bidBand, priceCell, askBand, sellCell);
     priceLadder.append(row);
   }
