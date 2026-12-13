@@ -1,30 +1,31 @@
-/* One sans for reading, one mono for anything the engine counted. Leaf green is
-   the only accent, and it means "you chose this" or "this got filled". Ask-side
-   data is graphite, so the two sides never both look like the accent. */
+/* Architectural light instrument: Be Vietnam Pro for reading, IBM Plex Mono for
+   counted values and C++ excerpts. Botanical sage-pine marks bids, fills, and
+   active controls; muted graphite marks asks so both sides stay distinct. */
 :root {
   color-scheme: light;
-  --paper: #f7f8f4;
-  --panel: #ffffff;
-  --ink: #1b211d;
-  --ink-2: #3a423c;
-  --muted: #536058;
-  --subtle: #6b726b;
-  --rule: #d9ded7;
-  --rule-soft: #e9ece6;
-  --grid: #ecefe8;
-  --leaf: #426849;
-  --leaf-deep: #315638;
-  --leaf-wash: #e9f0e8;
-  --graphite: #252c27;
-  --graphite-2: #3d453f;
-  /* The only text that sits on graphite. Named so the one dark surface stays
-     one surface rather than becoming a place where colours are invented. */
-  --band-label: #8fbf9d;
-  --band-text: #dfe4de;
-  --refused: #7c5341;
-  --refused-wash: #f6efe9;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --paper: #FCFCFB;
+  --panel: #FFFFFF;
+  --well: #F4F4F2;
+  --well-hover: #ECECE8;
+  --ink: #131619;
+  --ink-2: #454C56;
+  --muted: #454C56;
+  --subtle: #646C76;
+  --rule: #E4E7EA;
+  --rule-strong: #CDD3D9;
+  --rule-soft: #EFF1F3;
+  --sage: #2E5E4E;
+  --sage-deep: #21463A;
+  --sage-wash: rgba(46, 94, 78, 0.09);
+  --sage-wash-strong: rgba(46, 94, 78, 0.15);
+  --sage-border: rgba(46, 94, 78, 0.28);
+  --ask: #4A525C;
+  --ask-wash: rgba(74, 82, 92, 0.075);
+  --refused: #8A4B38;
+  --refused-wash: #FAF2EF;
+  --refused-border: rgba(138, 75, 56, 0.26);
+  --sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   /* The chart bands are trimmed so a value at the deepest bar tip has room
      before the queue text starts. chartBand() in app.js reads this same value,
      so the drawn geometry and the gutter cannot drift apart. */
@@ -45,13 +46,11 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  /* A ruled sheet behind the panels. The panels are opaque, so the grid only
-     shows in the gutters and never runs through chart data. */
   background-color: var(--paper);
   background-image:
-    linear-gradient(to right, var(--grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
-  background-size: 68px 68px;
+    radial-gradient(ellipse 85% 360px at 50% -110px, rgba(46, 94, 78, 0.035), transparent 72%),
+    linear-gradient(to bottom, rgba(244, 244, 242, 0.5) 0px, transparent 160px);
+  background-repeat: no-repeat;
 }
 
 button,
@@ -61,11 +60,11 @@ select {
 }
 
 a {
-  color: var(--leaf-deep);
+  color: var(--sage-deep);
 }
 
 :focus-visible {
-  outline: 2px solid var(--leaf);
+  outline: 2px solid var(--sage);
   outline-offset: 2px;
 }
 
@@ -81,49 +80,63 @@ a {
 /* ---------- page frame ---------- */
 
 .topbar {
+  border-bottom: 1px solid var(--rule);
+  background: rgba(252, 252, 251, 0.92);
+}
+
+.topbar-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1320px;
-  min-height: 58px;
+  width: min(100% - 64px, 1180px);
+  min-height: 54px;
   margin: 0 auto;
-  padding: 0 32px;
 }
 
 .wordmark {
   color: var(--ink);
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: -0.04em;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   text-decoration: none;
 }
 
 .wordmark span {
-  color: var(--leaf);
+  color: var(--sage);
 }
 
-.repo-link {
-  display: inline-block;
-  padding: 7px 12px;
-  border-radius: 0;
-  background: var(--ink);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.01em;
-  line-height: 1;
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 12px;
+  background: var(--rule);
+}
+
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 2px;
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
+  transition: color 130ms ease;
 }
 
-.repo-link:hover {
-  background: #000;
+.topbar-link:hover {
+  color: var(--ink);
 }
 
 .page-shell {
-  width: min(100% - 64px, 1240px);
+  width: min(100% - 64px, 1180px);
   margin: 0 auto;
-  padding: 18px 0 40px;
+  padding: 28px 0 56px;
 }
 
 h1,
@@ -133,45 +146,40 @@ p {
 }
 
 h1 {
-  max-width: 20ch;
-  margin-bottom: 20px;
-  font-size: clamp(32px, 3.6vw, 47px);
-  font-weight: 780;
-  letter-spacing: -0.038em;
-  line-height: 1.03;
+  max-width: 22ch;
+  margin-bottom: 14px;
+  color: var(--ink);
+  font-size: clamp(28px, 3.1vw, 39px);
+  font-weight: 700;
+  letter-spacing: -0.032em;
+  line-height: 1.08;
 }
 
 .inline-link {
-  color: var(--leaf-deep);
-  text-decoration-color: var(--leaf);
+  color: var(--sage-deep);
+  text-decoration-color: var(--sage);
   text-underline-offset: 3px;
 }
 
-/* Two columns at wide widths: one narrow column of prose leaves half the page
-   empty and pushes the transport below the fold. */
 .intro-copy {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0 36px;
-  max-width: 1120px;
+  max-width: 1060px;
 }
 
 .intro-copy p {
   margin-bottom: 0;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 13.5px;
-  line-height: 1.62;
+  line-height: 1.65;
 }
 
-/* The counterfactual, offered where the intro makes the claim it supports. It
-   is hidden until the second trace is in hand, and both traces are fetched
-   before the first render, so the row does not arrive late and push the
-   transport down the page. */
 .intro-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 10px 16px;
   margin: 16px 0 0;
 }
 
@@ -180,58 +188,57 @@ h1 {
 }
 
 .scenario-note {
-  color: var(--muted);
+  color: var(--subtle);
   font-size: 12.5px;
   line-height: 1.5;
 }
 
 .scenario-switch {
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--well);
 }
 
 .scenario-button {
-  min-height: 27px;
+  min-height: 26px;
   padding: 0 11px;
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  background: var(--panel);
-  color: var(--ink-2);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--subtle);
   cursor: pointer;
   font-size: 12px;
-  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+  font-weight: 500;
+  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease, box-shadow 130ms ease;
 }
 
 .scenario-button:hover:not([aria-pressed="true"]) {
-  border-color: var(--subtle);
   color: var(--ink);
 }
 
-/* Pressed is the current run, and it is the only thing on this row that carries
-   the accent, so which of the two is showing reads without colour blindness
-   help: the two labels are different words. */
 .scenario-button[aria-pressed="true"] {
-  border-color: var(--leaf);
-  background: var(--leaf-wash);
-  color: var(--leaf-deep);
+  border-color: var(--sage-border);
+  background: var(--panel);
+  color: var(--sage-deep);
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(19, 22, 25, 0.05);
 }
 
 /* ---------- transport ---------- */
 
-/* One card, one row. The counter and the hint sit at the far end of the same
-   line as the controls and wrap below them only when the row runs out of room,
-   which is what keeps the card a single object instead of a bar with a caption
-   under it. */
 .transport {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 18px;
-  margin-top: 26px;
-  padding: 12px 16px;
+  margin-top: 22px;
+  padding: 10px 14px;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--panel);
 }
 
@@ -245,136 +252,250 @@ h1 {
   min-height: 32px;
   padding: 0 12px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--panel);
   color: var(--ink-2);
   cursor: pointer;
-  font-size: 12px;
-  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
 }
 
 .control-button:hover:not(:disabled) {
-  border-color: var(--leaf);
-  background: var(--leaf-wash);
-  color: var(--leaf-deep);
+  border-color: var(--rule-strong);
+  background: var(--well);
+  color: var(--ink);
+}
+
+.control-button:active:not(:disabled) {
+  transform: translateY(0.5px);
 }
 
 .control-button:disabled {
+  background: var(--paper);
   color: var(--subtle);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .play-button {
-  min-width: 62px;
-  border-color: var(--leaf);
-  background: var(--leaf);
-  color: #fff;
+  min-width: 66px;
+  border-color: var(--sage);
+  background: var(--sage);
+  color: #FFFFFF;
+  font-weight: 600;
 }
 
 .play-button:hover:not(:disabled) {
-  border-color: var(--leaf-deep);
-  background: var(--leaf-deep);
-  color: #fff;
+  border-color: var(--sage-deep);
+  background: var(--sage-deep);
+  color: #FFFFFF;
+}
+
+.play-button[aria-pressed="true"] {
+  border-color: var(--sage-deep);
+  background: var(--sage-deep);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
 }
 
 .progress-control {
   display: grid;
-  grid-template-columns: auto minmax(90px, 1fr);
+  grid-template-columns: auto minmax(100px, 1fr);
   align-items: center;
   gap: 14px;
-  flex: 1 1 320px;
+  flex: 1 1 300px;
   max-width: 460px;
 }
 
 .progress-label {
   color: var(--subtle);
-  font-size: 11px;
+  font-size: 11.5px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  height: 20px;
+  height: 22px;
   margin: 0;
-  accent-color: var(--leaf);
+  background: transparent;
   cursor: pointer;
 }
 
-/* The counter sits immediately after the slider, so the pair reads as one
-   control rather than as two ends of a stretched bar. */
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--sage) 0%,
+    var(--sage) var(--progress, 0%),
+    var(--rule) var(--progress, 0%),
+    var(--rule) 100%
+  );
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--sage);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(19, 22, 25, 0.14);
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb {
+  border-color: var(--sage-deep);
+  transform: scale(1.1);
+}
+
+input[type="range"]:active::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  border-color: var(--sage-deep);
+  box-shadow: 0 0 0 4px var(--sage-wash);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rule);
+}
+
+input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--sage);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid var(--sage);
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 1px 3px rgba(19, 22, 25, 0.14);
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+
+input[type="range"]:hover::-moz-range-thumb {
+  border-color: var(--sage-deep);
+  transform: scale(1.1);
+}
+
+input[type="range"]:active::-moz-range-thumb,
+input[type="range"]:focus-visible::-moz-range-thumb {
+  border-color: var(--sage-deep);
+  box-shadow: 0 0 0 4px var(--sage-wash);
+}
+
+input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .step-counter {
-  margin: 0 0 0 auto;
+  margin: 0;
   text-align: right;
   flex: 0 0 auto;
 }
 
 .step-number {
+  display: inline-block;
+  padding: 4px 9px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 3px;
+  background: var(--well);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 12.5px;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
-/* Holds the arrow-key hint at the far end of the row. The current event is not
-   repeated here: the tape, the selected card and its summary already state it,
-   and the card's live region is what announces a step. */
 .transport-foot {
   display: flex;
   flex: 1 1 auto;
-  align-items: baseline;
+  align-items: center;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 12px;
+  margin: 0;
   color: var(--subtle);
   font-size: 11.5px;
   white-space: nowrap;
 }
 
 .keyboard-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   white-space: nowrap;
+}
+
+.keyboard-hint kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--well);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 /* ---------- workbench ---------- */
 
 .workbench {
   display: grid;
-  grid-template-columns: minmax(248px, 292px) minmax(0, 1fr);
+  grid-template-columns: minmax(256px, 296px) minmax(0, 1fr);
   align-items: start;
   gap: 16px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .rail {
   display: grid;
-  gap: 16px;
+  gap: 14px;
 }
 
 .panel {
   min-width: 0;
-  padding: 16px;
+  padding: 15px 16px;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 3px;
   background: var(--panel);
 }
 
 .panel-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 14px;
+  min-height: 18px;
 }
 
-/* One label style for the whole page, used three or four times per screen at
-   most. Nothing else is uppercase. */
 .panel-label {
   margin: 0;
   color: var(--subtle);
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.3;
 }
 
 /* ---------- event tape ---------- */
@@ -382,7 +503,7 @@ input[type="range"] {
 .event-list {
   display: grid;
   gap: 2px;
-  margin: 12px 0 0;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -393,38 +514,40 @@ input[type="range"] {
   align-items: baseline;
   gap: 9px;
   width: 100%;
-  min-height: 33px;
-  padding: 7px 9px 7px 8px;
+  min-height: 32px;
+  padding: 6px 9px 6px 8px;
   border: 0;
-  border-left: 3px solid transparent;
-  border-radius: 0 4px 4px 0;
+  border-left: 2px solid transparent;
+  border-radius: 0 3px 3px 0;
   background: transparent;
-  color: var(--muted);
+  color: var(--ink-2);
   cursor: pointer;
   text-align: left;
-  transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .event-choice:hover {
-  background: var(--paper);
+  background: var(--well);
   color: var(--ink);
 }
 
 .event-choice[aria-current="step"] {
-  border-left-color: var(--leaf);
-  background: var(--leaf-wash);
+  border-left-color: var(--sage);
+  background: var(--sage-wash);
   color: var(--ink);
+  font-weight: 500;
 }
 
 .event-index {
   color: var(--subtle);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .event-choice[aria-current="step"] .event-index {
-  color: var(--leaf-deep);
+  color: var(--sage-deep);
+  font-weight: 600;
 }
 
 .event-label {
@@ -434,62 +557,49 @@ input[type="range"] {
   white-space: nowrap;
 }
 
-/* A refusal is stated, not just tinted, so it survives without colour. */
 .event-flag {
-  padding: 2px 6px;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  color: var(--refused);
+  padding: 1px 6px;
+  border: 1px solid var(--refused-border);
+  border-radius: 2px;
   background: var(--refused-wash);
+  color: var(--refused);
+  font-family: var(--mono);
   font-size: 10px;
-  letter-spacing: 0.04em;
+  font-weight: 500;
 }
 
 /* ---------- selected event ---------- */
 
-/* This panel and the fills panel below it are the two whose content varies by
-   step, and a box that resizes while the reader is stepping is a box they watch
-   instead of the data, so their heights are fixed before stepping starts.
-   measureRailBoxes() in app.js decides them, from the tallest step in the run on
-   screen. Hard-coding the worst case any run reaches kept them still but left
-   40px of dead space at the densest step of the default run and 120px at the
-   emptiest, which is most of the page's slack. Nothing here sets a height, so
-   the panels are content-sized until the trace arrives. */
-
 .event-summary {
-  margin: 13px 0 8px;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.022em;
-  line-height: 1.34;
+  margin: 11px 0 8px;
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.38;
 }
 
 .animate-step .event-summary {
-  animation: event-arrive 200ms ease-out both;
+  animation: event-arrive 190ms ease-out both;
 }
 
 .event-explanation {
   margin: 0;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 12.5px;
   line-height: 1.58;
 }
 
-/* The question to answer before pressing Next. It only appears when the next
-   event fills against more than one resting order, so it is never asked when
-   there is no queue decision to make.
-   Hidden with visibility rather than display, so the panel it lives in keeps
-   one height and the rail never shifts as the reader steps. */
 .prediction {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   visibility: hidden;
-  margin: 14px 0 0;
-  padding: 11px 13px;
-  border-left: 3px solid var(--leaf);
-  border-radius: 0 4px 4px 0;
-  background: var(--leaf-wash);
-  color: var(--leaf-deep);
+  margin: 13px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--sage);
+  border-radius: 0 3px 3px 0;
+  background: var(--sage-wash);
+  color: var(--sage-deep);
   font-size: 12.5px;
   line-height: 1.5;
 }
@@ -499,19 +609,17 @@ input[type="range"] {
 }
 
 .prediction-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--sage);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 /* ---------- fills ---------- */
 
-/* Height set the same way as the selected panel above. The worst case in any
-   reachable scenario is two receipts, and this run may have none at all. */
-
 .empty-trades {
-  margin: 13px 0 0;
+  margin: 11px 0 0;
   color: var(--subtle);
   font-size: 12.5px;
 }
@@ -519,30 +627,31 @@ input[type="range"] {
 .trade-list {
   display: grid;
   gap: 0;
-  margin: 12px 0 0;
+  margin: 11px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .trade-item {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 10px;
-  min-height: 38px;
-  padding: 6px 0 6px 9px;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 0 7px 9px;
   border-top: 1px solid var(--rule-soft);
-  border-left: 3px solid var(--leaf);
+  border-left: 2px solid var(--sage);
 }
 
 .trade-list.is-animating .trade-item {
-  animation: trade-in 240ms ease-out both;
+  animation: trade-in 220ms ease-out both;
 }
 
 .trade-index {
-  color: var(--leaf);
+  color: var(--sage);
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 10.5px;
+  font-weight: 600;
 }
 
 .trade-counterparty {
@@ -555,16 +664,14 @@ input[type="range"] {
   font-family: var(--mono);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 /* ---------- order book ---------- */
 
-/* No side padding, so the price table and the two charts run the panel's full
-   width. The band that used to close this panel now opens the source section
-   below it, so the panel carries its own bottom padding again. */
 .book-panel {
-  padding: 16px 0 18px;
+  padding: 14px 0 16px;
 }
 
 .book-heading {
@@ -574,61 +681,87 @@ input[type="range"] {
 
 .best-prices {
   margin: 0;
-  color: var(--muted);
+  padding: 3px 9px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 3px;
+  background: var(--well);
+  color: var(--ink-2);
   font-family: var(--mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
+  font-weight: 500;
   text-align: right;
 }
 
-/* Five columns: the queue tickets sit in the outer columns and the chart owns
-   the inner bands, so a value printed at a bar tip can never land on an order
-   id. The price column between them is the chart's shared axis, drawn as a
-   continuous band the bars grow out of. */
 .book-columns,
 .book-row,
 .depth-axis {
   display: grid;
   grid-template-columns:
-    minmax(0, 1fr) minmax(0, 1.2fr) 66px minmax(0, 1.2fr) minmax(0, 1fr);
+    minmax(0, 1fr) minmax(0, 1.2fr) 68px minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: stretch;
 }
 
 .book-columns {
   align-items: center;
-  margin-top: 16px;
-  padding: 0 16px 9px;
+  margin-top: 13px;
+  padding: 7px 16px;
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
+  background: var(--well);
   color: var(--subtle);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 .book-columns > :first-child {
   grid-column: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.book-columns > :first-child::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--sage);
+  flex: 0 0 auto;
 }
 
 .book-columns > :last-child {
   grid-column: 4 / span 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.book-columns > :last-child::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--ask);
+  flex: 0 0 auto;
 }
 
 .book-columns .price-heading {
+  font-family: var(--mono);
+  font-size: 11px;
   text-align: center;
 }
 
 .ask-heading {
-  text-align: left;
+  text-align: right;
 }
 
 .price-ladder {
   display: grid;
 }
 
-/* Tall enough for three orders resting at one price, which is the most any
-   shipped scenario reaches. A row that grows when a third order arrives moves
-   the caption, the history chart and the source section under it by 4px, so the
-   floor is set at the measured worst case rather than at one ticket's worth. */
 .book-row {
   min-height: 70px;
   padding: 0 16px;
@@ -637,6 +770,10 @@ input[type="range"] {
 
 .book-row:last-child {
   border-bottom: 0;
+}
+
+.animate-step .book-row.is-touched {
+  animation: row-touch 760ms ease-out 80ms both;
 }
 
 .ladder-wrap {
@@ -652,41 +789,48 @@ input[type="range"] {
 }
 
 .depth-area-buy {
-  fill: var(--leaf-wash);
+  fill: var(--sage-wash);
 }
 
 .depth-area-ask {
-  fill: #eef0ed;
+  fill: var(--ask-wash);
 }
 
 .depth-edge {
   fill: none;
-  stroke-width: 1.25;
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
 }
 
 .depth-edge-buy {
-  stroke: var(--leaf);
+  stroke: var(--sage);
 }
 
 .depth-edge-ask {
-  stroke: var(--graphite-2);
+  stroke: var(--ask);
 }
 
 .depth-max-line {
-  stroke: var(--rule-soft);
+  stroke: var(--rule);
   stroke-width: 1;
+  stroke-dasharray: 2 3;
   shape-rendering: crispEdges;
 }
 
-/* The value at each bar tip. Muted and heavier than the queue text on purpose:
-   at full depth the tip sits a few pixels from an order id, and at the same
-   size and colour in the same font the two read as one token. */
 .depth-tip {
-  fill: var(--muted);
+  fill: var(--subtle);
   font-family: var(--mono);
   font-size: 10px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+}
+
+.depth-tip-buy {
+  fill: var(--sage-deep);
+}
+
+.depth-tip-ask {
+  fill: var(--ask);
 }
 
 .depth-ghost {
@@ -695,30 +839,25 @@ input[type="range"] {
 }
 
 .depth-ghost.is-visible {
-  opacity: 0.5;
+  opacity: 0.45;
 }
 
-/* The new edge grows out from the price axis. app.js measures the path, sets
-   the dash lengths, and releases the offset on the next frame. */
 .depth-edge.is-drawing,
 .history-line.is-drawing {
-  transition: stroke-dashoffset 380ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: stroke-dashoffset 360ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* Where depth left the book, and at which price. The stroke covers exactly the
-   span the previous profile had and the new one does not, so it is read as
-   size that was taken rather than as decoration on the row. */
 .sweep-line {
-  stroke-width: 2;
+  stroke-width: 2.25;
   stroke-linecap: round;
 }
 
 .sweep-line-buy {
-  stroke: var(--leaf);
+  stroke: var(--sage);
 }
 
 .sweep-line-ask {
-  stroke: var(--graphite-2);
+  stroke: var(--ask);
 }
 
 .depth-sweep .sweep-line {
@@ -726,7 +865,7 @@ input[type="range"] {
 }
 
 .history-dot.is-arriving {
-  animation: dot-arrive 260ms ease-out both;
+  animation: dot-arrive 240ms ease-out both;
 }
 
 .side-cell {
@@ -735,15 +874,13 @@ input[type="range"] {
   display: grid;
   align-content: center;
   gap: 5px;
-  padding: 8px 12px;
+  padding: 8px 10px;
 }
 
 .side-cell.buy-side {
   text-align: right;
 }
 
-/* The drawn value, kept in the accessibility tree and in the DOM for the chart
-   test, since the visible label lives inside the SVG. */
 .depth-value {
   position: absolute;
   width: 1px;
@@ -755,7 +892,7 @@ input[type="range"] {
 
 .ticket-list {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   justify-items: start;
 }
 
@@ -763,13 +900,11 @@ input[type="range"] {
   justify-items: end;
 }
 
-/* One resting order. The position number is the queue the page is about, so it
-   is stated in text rather than implied by colour. */
 .ticket {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  min-height: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
   color: var(--ink);
   font-family: var(--mono);
   font-size: 11.5px;
@@ -777,27 +912,49 @@ input[type="range"] {
 }
 
 .ticket-position {
-  min-width: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--well);
   color: var(--subtle);
-  font-size: 10px;
-  text-align: center;
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1;
 }
 
 .buy-side .ticket-orders {
-  color: var(--leaf);
+  color: var(--sage-deep);
+  font-weight: 500;
 }
 
 .sell-side .ticket-orders {
-  color: var(--graphite-2);
+  color: var(--ask);
+  font-weight: 500;
 }
 
-/* The size this order just gave up. The slot is always present so nothing in
-   the row moves sideways when a fill arrives. */
 .ticket-delta {
-  min-width: 20px;
-  color: var(--leaf);
-  font-size: 11px;
-  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 17px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--sage-deep);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.ticket-delta:not(:empty) {
+  border-color: var(--sage-border);
+  background: var(--sage-wash);
 }
 
 .chart-cell {
@@ -808,27 +965,26 @@ input[type="range"] {
 .price-cell {
   display: grid;
   place-items: center;
-  background: var(--paper);
-  border-inline: 1px solid var(--rule-soft);
+  background: var(--well);
+  border-inline: 1px solid var(--rule);
   color: var(--ink);
   font-family: var(--mono);
-  font-size: 14px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
+  font-weight: 600;
   text-align: center;
 }
 
 .animate-step .book-row.is-touched .price-cell {
-  animation: price-touch 700ms ease-out 120ms both;
+  animation: price-touch 760ms ease-out 80ms both;
 }
 
 .depth-axis {
   align-items: center;
   padding: 6px 16px 0;
+  border-top: 1px solid var(--rule-soft);
 }
 
-/* The scale is the replay's deepest depth, parked where a maximum bar ends.
-   --chart-span keeps it there when the bands are trimmed. */
 .axis-scale {
   width: var(--chart-span);
   color: var(--subtle);
@@ -849,8 +1005,7 @@ input[type="range"] {
   text-align: right;
 }
 
-.axis-caption,
-.history-caption {
+.axis-caption {
   margin: 8px 0 0;
   padding: 0 16px;
   color: var(--subtle);
@@ -858,9 +1013,6 @@ input[type="range"] {
   line-height: 1.45;
 }
 
-/* The − note explains a mark only some steps carry. It is revealed rather than
-   shown, because below 660px it wraps to a second line, and a caption that
-   grows by a line when a fill lands moves everything under it. */
 .caption-note {
   visibility: hidden;
 }
@@ -870,21 +1022,82 @@ input[type="range"] {
 }
 
 .depth-history {
-  margin: 18px 0 0;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-soft);
 }
 
-/* The caption is the chart's label, so it sits above it and the panel ends on
-   the drawing rather than on a line of grey text. */
+.history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0 0 6px;
+  padding: 0 16px;
+}
+
 .history-caption {
-  margin: 0 0 4px;
+  margin: 0;
+  color: var(--subtle);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.history-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--subtle);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.legend-swatch-bid {
+  background: var(--sage);
+}
+
+.legend-swatch-ask {
+  background: var(--ask);
 }
 
 .history-chart {
   display: block;
   width: calc(100% - 32px);
-  height: 96px;
+  height: 76px;
   margin: 0 16px;
   overflow: visible;
+}
+
+.history-guide {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+  shape-rendering: crispEdges;
+}
+
+.history-baseline {
+  stroke: var(--rule);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.history-tick {
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
 }
 
 .history-line {
@@ -894,115 +1107,145 @@ input[type="range"] {
 }
 
 .history-line-bid {
-  stroke: var(--leaf);
+  stroke: var(--sage);
 }
 
 .history-line-ask {
-  stroke: var(--graphite-2);
+  stroke: var(--ask);
 }
 
 .history-dot {
-  stroke-width: 1.25;
+  stroke-width: 1.4;
 }
 
 .history-dot-bid {
   fill: var(--panel);
-  stroke: var(--leaf);
+  stroke: var(--sage);
 }
 
 .history-dot-ask {
   fill: var(--panel);
-  stroke: var(--graphite-2);
+  stroke: var(--ask);
+}
+
+.history-dot-bid.is-current {
+  fill: var(--sage);
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+
+.history-dot-ask.is-current {
+  fill: var(--ask);
+  stroke: var(--panel);
+  stroke-width: 1.5;
 }
 
 .history-cursor {
-  stroke: var(--ink);
+  stroke: var(--rule-strong);
   stroke-width: 1;
+  stroke-dasharray: 2 2;
   shape-rendering: crispEdges;
 }
 
 /* ---------- the code behind the numbers ---------- */
 
-/* The document sits on the page, not on a card, the way the title and the intro
-   sit on the page. A card here put a white canvas under a column of text and
-   turned the margin beside it into space the card had failed to fill, which is
-   what the empty right of this section was. The only chrome left is the band. */
 .code-panel {
-  margin-top: 34px;
+  margin-top: 44px;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: none;
 }
 
-/* Square corners, because it is a section band and not a card, and every card
-   on this page is 6px. */
 .code-band {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 22px 0 18px;
+  border-top: 1px solid var(--rule);
+}
+
+.code-band::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 44px;
+  height: 2px;
+  background: var(--sage);
+}
+
+.code-band-head {
   display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 5px 12px;
-  padding: 14px 17px 16px;
-  background: var(--graphite);
+  align-items: center;
+  gap: 10px;
+}
+
+.band-index {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border: 1px solid var(--sage-border);
+  border-radius: 2px;
+  background: var(--sage-wash);
+  color: var(--sage-deep);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
 }
 
 .band-label {
   flex: 0 0 auto;
   margin: 0;
-  color: var(--band-label);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
 }
 
 .code-band p {
+  max-width: 72ch;
   margin: 0;
-  color: var(--band-text);
-  font-size: 12.5px;
-  line-height: 1.45;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.code-band code {
+.code-band code,
+.code-tradeoff code {
+  padding: 1px 5px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--well);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 11.5px;
 }
 
-/* A document rather than a card grid: a heading, a paragraph, the excerpt, and
-   where it came from. The rules between items run the full width of the card and
-   the text sits in a column under them, so the empty right of the section reads
-   as the measure a document is set to rather than as a card that ran out. */
-/* No side padding, so the document lines up with the title, the cards and the
-   band above it rather than sitting inset inside something. */
 .code-body {
-  padding: 22px 0 0;
+  counter-reset: code-step;
+  padding: 4px 0 0;
 }
 
 .code-item + .code-item,
 .code-tradeoff {
-  margin-top: 22px;
-  padding-top: 20px;
-  /* A rule rather than rule-soft: on the page ground, beside the faint grid, a
-     soft rule is nearly invisible and the sections run together. */
+  margin-top: 24px;
+  padding-top: 22px;
   border-top: 1px solid var(--rule);
 }
 
-/* The excerpt sits beside the prose rather than under it, so the paragraph reads
-   as a note on the code instead of a caption above it. The heading spans both,
-   because it is the subject of the whole item. The prose track has a floor of
-   320px, which is where the two-column form stops fitting and the excerpt moves
-   back under its own paragraph. */
 .code-item {
+  counter-increment: code-step;
   display: grid;
-  /* A fixed width for the code column, not max-content: the excerpts are each as
-     wide as their own longest line, so a content-sized column would right-align
-     them and every item would start its code at a different x. */
-  grid-template-columns: minmax(320px, 1fr) minmax(0, 640px);
+  grid-template-columns: minmax(320px, 1fr) minmax(0, 620px);
   grid-template-areas:
     "heading heading"
     "prose   excerpt";
   align-items: start;
-  gap: 12px 30px;
+  gap: 12px 32px;
 }
 
 .code-heading {
@@ -1010,17 +1253,33 @@ input[type="range"] {
   margin: 0;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 650;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  line-height: 1.35;
+}
+
+.code-item .code-heading::before {
+  content: "0" counter(code-step);
+  display: inline-block;
+  margin-right: 10px;
+  color: var(--sage);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: 1px;
 }
 
 .code-prose {
   grid-area: prose;
   max-width: 580px;
   margin: 0;
-  color: var(--muted);
+  color: var(--ink-2);
   font-size: 13px;
-  line-height: 1.58;
+  line-height: 1.62;
+}
+
+.code-tradeoff .code-prose + .code-prose {
+  margin-top: 10px;
 }
 
 .code-excerpt {
@@ -1028,6 +1287,7 @@ input[type="range"] {
   display: grid;
   justify-items: start;
   gap: 7px;
+  width: 100%;
   min-width: 0;
   margin: 0;
 }
@@ -1036,49 +1296,45 @@ input[type="range"] {
   color: var(--subtle);
   font-family: var(--mono);
   font-size: 11px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 1px;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .code-ref:hover {
-  color: var(--leaf-deep);
+  color: var(--sage-deep);
+  border-bottom-color: var(--sage);
 }
 
-/* Each block is as wide as its own longest line, so a short excerpt is a short
-   block and the right of the section is a rag instead of a row of empty boxes.
-   It scrolls rather than wraps: a wrapped line of C++ is a line the reader has
-   to reconstruct. */
 .code-block {
-  width: fit-content;
-  max-width: min(660px, 100%);
+  width: 100%;
+  max-width: 100%;
   margin: 0;
-  padding: 11px 13px;
+  padding: 13px 16px;
   overflow-x: auto;
   border: 1px solid var(--rule);
-  border-radius: 6px;
-  /* White, like every other card on the page, because an excerpt is code and
-     code is a thing you look at inside a box rather than a plate laid on the
-     page. The rest of this section is prose on the page. */
-  background: var(--panel);
+  border-radius: 3px;
+  background: var(--well);
   color: var(--ink-2);
   font-family: var(--mono);
-  font-size: 11.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.62;
   tab-size: 2;
 }
 
-/* Four tones out of the page's own greys, and weight. The leaf accent already
-   means something specific, so the highlight is structure in grey: keywords and
-   calls carry the skeleton, types step down, comments recede. */
 .tok-kw {
-  color: var(--ink);
-  font-weight: 650;
+  color: var(--sage-deep);
+  font-weight: 600;
 }
 
 .tok-fn {
   color: var(--ink);
+  font-weight: 500;
 }
 
 .tok-type {
-  color: var(--muted);
+  color: var(--ink-2);
 }
 
 .tok-comment {
@@ -1087,14 +1343,11 @@ input[type="range"] {
 }
 
 .tok-str {
-  color: var(--muted);
+  color: var(--sage);
 }
 
 /* ---------- parameters (loopback dev server only) ---------- */
 
-/* Full width between the transport and the replay, not a rail card. The book
-   column cannot grow to match a card this tall, so in the rail it left the
-   whole right column empty below the book. */
 .parameter-panel {
   margin-top: 16px;
 }
@@ -1107,33 +1360,40 @@ input[type="range"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 10px 14px;
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 .parameter-grid label,
 .parameter-toggle {
   display: grid;
   gap: 5px;
-  color: var(--muted);
-  font-size: 11px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-weight: 500;
   line-height: 1.3;
 }
 
 .parameter-grid input,
 .parameter-grid select {
   width: 100%;
-  min-height: 30px;
-  padding: 0 7px;
+  min-height: 32px;
+  padding: 0 8px;
   border: 1px solid var(--rule);
-  border-radius: 4px;
+  border-radius: 3px;
   background: var(--panel);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 12px;
+  transition: border-color 120ms ease;
+}
+
+.parameter-grid input:hover:not(:disabled),
+.parameter-grid select:hover:not(:disabled) {
+  border-color: var(--rule-strong);
 }
 
 .parameter-grid input:disabled {
-  background: var(--paper);
+  background: var(--well);
   color: var(--subtle);
 }
 
@@ -1142,19 +1402,20 @@ input[type="range"] {
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 400;
 }
 
 .parameter-toggle input {
   width: 15px;
   height: 15px;
-  accent-color: var(--leaf);
+  accent-color: var(--sage);
 }
 
 .parameter-note {
-  margin: 11px 0 0;
+  margin: 10px 0 0;
   color: var(--subtle);
-  font-size: 11px;
+  font-size: 11.5px;
   line-height: 1.5;
 }
 
@@ -1163,23 +1424,29 @@ input[type="range"] {
 .load-error {
   margin: 20px 0 0;
   padding: 13px 15px;
-  border: 1px solid var(--refused);
-  border-left-width: 3px;
-  border-radius: 4px;
+  border: 1px solid var(--refused-border);
+  border-left: 3px solid var(--refused);
+  border-radius: 3px;
   background: var(--refused-wash);
-  color: #4d3327;
+  color: #542B1E;
   font-size: 12.5px;
 }
 
 @keyframes event-arrive {
-  from { opacity: 0.4; transform: translateY(5px); }
+  from { opacity: 0.4; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes row-touch {
+  0% { background-color: transparent; }
+  24% { background-color: rgba(46, 94, 78, 0.045); }
+  100% { background-color: transparent; }
+}
+
 @keyframes price-touch {
-  0% { background-color: var(--panel); }
-  26% { background-color: var(--leaf-wash); }
-  100% { background-color: var(--panel); }
+  0% { background-color: var(--well); color: var(--ink); }
+  24% { background-color: rgba(46, 94, 78, 0.16); color: var(--sage-deep); }
+  100% { background-color: var(--well); color: var(--ink); }
 }
 
 @keyframes trade-in {
@@ -1187,8 +1454,6 @@ input[type="range"] {
   to { opacity: 1; }
 }
 
-/* Draws the swept span in from the old tip and fades it out, so the reader sees
-   the size leave the book before it is gone. */
 @keyframes sweep-draw {
   0% { opacity: 0; }
   22% { opacity: 1; }
@@ -1201,17 +1466,16 @@ input[type="range"] {
 }
 
 @media (max-width: 1080px) {
+  .topbar-inner,
   .page-shell {
     width: min(100% - 48px, 1000px);
   }
 
   .workbench {
-    grid-template-columns: minmax(230px, 258px) minmax(0, 1fr);
+    grid-template-columns: minmax(234px, 264px) minmax(0, 1fr);
     gap: 14px;
   }
 
-  /* Below here the prose track would fall under its 320px floor, so the excerpt
-     goes back under its own paragraph and the two read as a document again. */
   .code-item {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
@@ -1219,18 +1483,14 @@ input[type="range"] {
       "prose"
       "excerpt";
   }
-
 }
 
-/* Below this the ladder's five columns stop being legible, so the rail
-   dissolves and the page becomes one column: pick an event, read the book,
-   then read what it did. */
 @media (max-width: 900px) {
   .workbench {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "tape" "book" "selected" "trades";
     gap: 14px;
-    margin-top: 16px;
+    margin-top: 14px;
   }
 
   .rail {
@@ -1242,15 +1502,6 @@ input[type="range"] {
   .selected-panel { grid-area: selected; }
   .trades-panel { grid-area: trades; }
 
-  /* The tape turns on its side here. Above this width it is a column beside the
-     book, so a step and the graph are already side by side; below it the stack
-     sat between the buttons and the book and pushed the graph most of a phone
-     screen away from the control that steps it. Sideways it is one row, and the
-     buttons, the steps and the ladder are on screen at once.
-
-     The padding is for the focus ring, which the scroller would otherwise clip:
-     a 2px outline with a 2px offset needs 4px on every side. The negative
-     horizontal margin puts the first chip back on the panel's text edge. */
   .event-list {
     display: flex;
     gap: 3px;
@@ -1269,9 +1520,6 @@ input[type="range"] {
     flex: none;
   }
 
-  /* Sized by its own label rather than by the row, because the row is now a
-     scroller and a chip that stretched would scroll forever. The height matches
-     the transport buttons, so the two rows of the band hit the same. */
   .event-list .event-choice {
     width: auto;
     min-height: 32px;
@@ -1287,27 +1535,25 @@ input[type="range"] {
     max-width: none;
   }
 
-  /* One step down keeps the longest quote inside its block on a phone. Below
-     about 620px even this scrolls, which is what code should do. */
   .code-block {
-    font-size: 11px;
+    font-size: 11.5px;
   }
 }
 
 @media (max-width: 660px) {
-  .topbar {
-    min-height: 52px;
-    padding: 0 16px;
+  .topbar-inner {
+    width: calc(100% - 32px);
+    min-height: 50px;
   }
 
   .page-shell {
     width: calc(100% - 32px);
-    padding-top: 20px;
+    padding-top: 22px;
   }
 
   h1 {
     max-width: none;
-    font-size: 33px;
+    font-size: 30px;
   }
 
   .intro-copy {
@@ -1317,14 +1563,11 @@ input[type="range"] {
 
   .transport {
     gap: 9px 14px;
-    margin-top: 22px;
-    padding: 12px 13px;
+    margin-top: 18px;
+    padding: 10px 12px;
   }
 
   .progress-control {
-    /* Two rows on a phone, not three: the slider keeps its label beside it and
-       the counter joins it at the end, which is where the reader looks after
-       dragging. The buttons keep a row of their own and fill it. */
     flex: 1 1 150px;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 10px;
@@ -1339,17 +1582,17 @@ input[type="range"] {
   }
 
   .panel {
-    padding: 14px;
+    padding: 13px 14px;
   }
 
   .book-panel {
-    padding: 14px 0 16px;
+    padding: 13px 0 15px;
   }
 
   .book-heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
     padding: 0 14px;
   }
 
@@ -1357,47 +1600,29 @@ input[type="range"] {
     text-align: left;
   }
 
-  /* The five columns get their share from a phone width, not a laptop one. The
-     queue text wins the extra room, because the queue is the lesson and the bar
-     is only a shape for the number printed at its tip. */
   .book-columns,
   .book-row,
   .depth-axis {
     grid-template-columns:
-      minmax(0, 1.4fr) minmax(0, 0.85fr) 44px minmax(0, 0.85fr) minmax(0, 1.4fr);
-  }
-
-  .code-block {
-    font-size: 11px;
+      minmax(0, 1.4fr) minmax(0, 0.85fr) 46px minmax(0, 0.85fr) minmax(0, 1.4fr);
   }
 
   .book-columns,
   .book-row,
   .depth-axis,
   .axis-caption,
-  .history-caption {
+  .history-header {
     padding-right: 14px;
     padding-left: 14px;
   }
 
-  /* The panel's own padding is set below, so the band still runs edge to edge
-     and the padding moves inside to 14px. */
   .code-panel {
     padding: 0;
   }
 
-  .code-body {
-    padding: 18px 0 0;
-  }
-
   .book-columns {
-    font-size: 8.5px;
-    letter-spacing: 0.05em;
+    font-size: 10px;
   }
-
-  /* The row floor stays at 70px here. A phone wants the ladder shorter, but the
-     narrow ticket is the same height, and a row that grows when a third order
-     lands moves everything under it. */
 
   .side-cell {
     padding: 8px 5px;
@@ -1409,31 +1634,26 @@ input[type="range"] {
   }
 
   .ticket-position {
-    min-width: 8px;
-    font-size: 9.5px;
+    min-width: 13px;
+    height: 13px;
+    font-size: 9px;
   }
 
   .ticket-delta {
-    min-width: 16px;
-    font-size: 10.5px;
+    min-width: 20px;
+    font-size: 10px;
   }
 
-  /* An order id and its size must never break apart, even if the row gets
-     tighter than the design widths. */
   .ticket-orders,
   .ticket-position,
   .ticket-delta {
     white-space: nowrap;
   }
 
-  /* There are no arrow keys at this width, so the hint and its row are gone and
-     the card is buttons, slider, counter. */
   .transport-foot {
     display: none;
   }
 
-  /* Narrow columns leave the deepest tip label only a few pixels from the queue
-     text, so trim the bands further to buy the gutter back. */
   :root {
     --chart-span: 78%;
   }
@@ -1443,14 +1663,6 @@ input[type="range"] {
     margin: 0 14px;
   }
 
-  .event-summary {
-    margin-top: 12px;
-  }
-
-  /* A phone fits about two of these at a time, so the chip gives up some of its
-     chrome. A truncated label would be worse than a shorter run of them. Both
-     selectors match the strip rules above, so these are the values that apply
-     at this width. */
   .event-list .event-choice {
     grid-template-columns: 17px max-content auto;
     gap: 7px;
@@ -1462,9 +1674,6 @@ input[type="range"] {
   }
 }
 
-/* 320px is the floor. The queue still reads top to bottom and the column header
-   still says oldest first, so the position number is the first thing to go
-   rather than the order id or its size. */
 @media (max-width: 360px) {
   .book-columns,
   .book-row,

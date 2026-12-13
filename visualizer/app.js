@@ -413,7 +413,7 @@ function drawProfileSide(group, profile, side, geometry, withLabels, reveal = fa
   if (!withLabels) return;
 
   for (const tip of outline.tips) {
-    const text = svgNode("text", "depth-tip");
+    const text = svgNode("text", `depth-tip depth-tip-${side}`);
     text.textContent = tip.value.toString();
     text.setAttribute("x", (bid ? tip.x - 4 : tip.x + 4).toFixed(2));
     text.setAttribute("y", (tip.y + 3).toFixed(2));
@@ -504,21 +504,53 @@ function renderDepthChart(previousFrame, animate, reveal = false) {
 function renderHistory(reveal = false) {
   depthHistoryChart.replaceChildren();
   const width = depthHistoryChart.getBoundingClientRect().width || ladderWrap.getBoundingClientRect().width;
-  const height = 64;
+  const height = 76;
   if (width === 0) return;
   depthHistoryChart.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-  const padX = 6;
-  const padTop = 9;
-  const padBottom = 9;
+  const padX = 8;
+  const padTop = 10;
+  const padBottom = 14;
+  const baselineY = height - padBottom;
   const count = history.bid.length;
   // The x axis spans the whole replay so it never moves under the reader, but
   // only the events already reached are drawn. Stepping through should not
   // hand over the answer before you get there.
   const shown = Math.min(currentStep + 1, count);
   const xOf = (index) => (count <= 1 ? padX : padX + (index * (width - 2 * padX)) / (count - 1));
-  const yOf = (value) => (height - padBottom) -
-    (maximumCumulativeDepth === 0n ? 0 : (Number((value * 1000n) / maximumCumulativeDepth) / 1000) * (height - padTop - padBottom));
+  const yOf = (value) => baselineY -
+    (maximumCumulativeDepth === 0n ? 0 : (Number((value * 1000n) / maximumCumulativeDepth) / 1000) * (baselineY - padTop));
+
+  const topGuide = svgNode("line", "history-guide");
+  topGuide.setAttribute("x1", String(padX));
+  topGuide.setAttribute("x2", (width - padX).toFixed(2));
+  topGuide.setAttribute("y1", String(padTop));
+  topGuide.setAttribute("y2", String(padTop));
+  depthHistoryChart.append(topGuide);
+
+  const baseline = svgNode("line", "history-baseline");
+  baseline.setAttribute("x1", String(padX));
+  baseline.setAttribute("x2", (width - padX).toFixed(2));
+  baseline.setAttribute("y1", String(baselineY));
+  baseline.setAttribute("y2", String(baselineY));
+  depthHistoryChart.append(baseline);
+
+  for (let index = 0; index < count; index += 1) {
+    const tick = svgNode("line", "history-tick");
+    const x = xOf(index).toFixed(2);
+    tick.setAttribute("x1", x);
+    tick.setAttribute("x2", x);
+    tick.setAttribute("y1", String(baselineY));
+    tick.setAttribute("y2", String(baselineY + 4));
+    depthHistoryChart.append(tick);
+  }
+
+  const cursor = svgNode("line", "history-cursor");
+  cursor.setAttribute("x1", xOf(currentStep).toFixed(2));
+  cursor.setAttribute("x2", xOf(currentStep).toFixed(2));
+  cursor.setAttribute("y1", String(padTop - 4));
+  cursor.setAttribute("y2", String(baselineY + 4));
+  depthHistoryChart.append(cursor);
 
   if (shown > 0) {
     for (const [values, side] of [[history.bid, "bid"], [history.ask, "ask"]]) {
@@ -530,24 +562,18 @@ function renderHistory(reveal = false) {
       depthHistoryChart.append(line);
       if (reveal) drawEdgeIn(line);
       for (let index = 0; index < shown; index += 1) {
-        const dot = svgNode("circle", `history-dot history-dot-${side}`);
+        const isCurrent = index === shown - 1;
+        const dot = svgNode("circle", `history-dot history-dot-${side}${isCurrent ? " is-current" : ""}`);
         dot.setAttribute("cx", xOf(index).toFixed(2));
         dot.setAttribute("cy", yOf(values[index]).toFixed(2));
-        dot.setAttribute("r", "1.9");
-        if (index === shown - 1 && index > 0 && motionAllowed()) {
+        dot.setAttribute("r", isCurrent ? "2.8" : "2");
+        if (isCurrent && index > 0 && motionAllowed()) {
           dot.classList.add("is-arriving");
         }
         depthHistoryChart.append(dot);
       }
     }
   }
-
-  const cursor = svgNode("line", "history-cursor");
-  cursor.setAttribute("x1", xOf(currentStep).toFixed(2));
-  cursor.setAttribute("x2", xOf(currentStep).toFixed(2));
-  cursor.setAttribute("y1", String(padTop - 4));
-  cursor.setAttribute("y2", String(height - padBottom + 4));
-  depthHistoryChart.append(cursor);
 
   const bidNow = history.bid[currentStep] ?? 0n;
   const askNow = history.ask[currentStep] ?? 0n;
@@ -743,9 +769,9 @@ function measureRailBoxes() {
   let tallestFills = 0;
   for (const frame of frames) {
     renderStepText(frame);
-    tallestSelected = Math.max(tallestSelected, selectedPanel.scrollHeight);
+    tallestSelected = Math.max(tallestSelected, Math.ceil(selectedPanel.getBoundingClientRect().height));
     renderTrades(frame, false);
-    tallestFills = Math.max(tallestFills, tradesPanel.scrollHeight);
+    tallestFills = Math.max(tallestFills, Math.ceil(tradesPanel.getBoundingClientRect().height));
   }
 
   // Put the step that is actually on screen back before fixing the heights, or
@@ -767,6 +793,8 @@ function setStep(step, { animate = false, keepPlayback = false } = {}) {
   renderStepText(frame);
   stepNumber.textContent = `${currentStep} / ${frames.length - 1}`;
   stepSlider.value = String(currentStep);
+  const progress = frames.length > 1 ? (currentStep / (frames.length - 1)) * 100 : 0;
+  stepSlider.style.setProperty("--progress", `${progress}%`);
   stepSlider.setAttribute("aria-valuetext", currentStep === 0
     ? "Start of replay"
     : `Step ${currentStep} of ${frames.length - 1}: ${eventLabel(frame.event)}`);
@@ -839,8 +867,8 @@ document.addEventListener("keydown", (event) => {
 });
 
 new ResizeObserver(() => {
-  if (frames.length > 0 && currentStep > 0) {
-    renderDepthChart(frames[currentStep - 1], false);
+  if (frames.length > 0) {
+    renderDepthChart(currentStep > 0 ? frames[currentStep - 1] : null, false);
     renderHistory();
   }
 }).observe(ladderWrap);
@@ -926,6 +954,15 @@ new ResizeObserver(([entry]) => {
   measuredWidth = width;
   measureRailBoxes();
 }).observe(document.documentElement);
+
+document.fonts?.ready.then(() => {
+  if (frames.length > 0) {
+    measureRailBoxes();
+    syncCodeScrollability();
+    renderDepthChart(currentStep > 0 ? frames[currentStep - 1] : null, false);
+    renderHistory();
+  }
+});
 
 // Everything a fresh set of frames needs, with the frames already validated and
 // in place. Split out so switching between two checked-in traces does not have
