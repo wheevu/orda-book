@@ -526,18 +526,28 @@ summary:focus-visible {
   min-height: 410px;
 }
 
+.iso-stage,
+.iso-stage * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .iso-stage {
   display: block;
   width: 100%;
   height: auto;
   max-height: 490px;
   cursor: grab;
-  user-select: none;
   touch-action: none;
 }
 
-.iso-stage.is-orbiting {
-  cursor: grabbing;
+.iso-stage.is-orbiting,
+body.is-orbiting,
+body.is-orbiting * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 
 .viz-stage-hint {
