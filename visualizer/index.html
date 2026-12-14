@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
     <meta name="theme-color" content="#FCFCFB">
-    <meta name="description" content="Price-time priority on the orda-book C++17 limit order book, stepped one event at a time.">
+    <meta name="description" content="Interactive 3D order book studio for the orda-book C++17 matching engine: verified replays, live matcher sandbox, and C++17 storage layouts.">
     <title>Order by order · orda-book</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='6' fill='%23FCFCFB' stroke='%23E4E7EA' stroke-width='1.5'/%3E%3Cline x1='16' y1='5.5' x2='16' y2='26.5' stroke='%23D0D5DA' stroke-width='1.2'/%3E%3Crect x='16' y='7' width='10' height='3.8' rx='1' fill='%234A525C'/%3E%3Crect x='16' y='12.4' width='6' height='3.8' rx='1' fill='%234A525C'/%3E%3Crect x='10' y='17.8' width='6' height='3.8' rx='1' fill='%232E5E4E'/%3E%3Crect x='6' y='23.2' width='10' height='3.8' rx='1' fill='%232E5E4E'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,136 +18,268 @@
     <header class="topbar">
       <div class="topbar-inner">
         <a class="wordmark" href="./" aria-label="orda-book visualizer home">orda<span>.</span>book</a>
-        <div class="intro-action" id="scenario-action" hidden>
-          <div class="scenario-switch" role="group" aria-label="Which run to replay">
-            <button class="scenario-button" type="button" data-trace="default" aria-pressed="true">As written</button>
-            <button class="scenario-button" type="button" data-trace="queue-position" aria-pressed="false">Order 1 re-sent</button>
-          </div>
-        </div>
-        <nav class="topbar-nav" aria-label="External links">
+
+        <nav class="studio-tabs" role="tablist" aria-label="Studio plates">
+          <button class="studio-tab" type="button" role="tab" data-plate="replay" aria-selected="true">
+            <span class="tab-num">01</span> Replay
+          </button>
+          <button class="studio-tab" type="button" role="tab" data-plate="live" aria-selected="false">
+            <span class="tab-num">02</span> Live Matcher
+          </button>
+          <button class="studio-tab" type="button" role="tab" data-plate="backends" aria-selected="false">
+            <span class="tab-num">03</span> Backends
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <span class="provenance-badge" id="provenance-badge" title="Data source for the current plate">orda_replay C++17</span>
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" title="Toggle subtle synth audio (M)">Sound: Off</button>
           <a class="topbar-link" href="https://wheevu.dev/software">&larr; Portfolio</a>
           <span class="topbar-divider" aria-hidden="true"></span>
           <a class="topbar-link" href="https://github.com/wheevu/orda-book" target="_blank" rel="noreferrer">GitHub &#8599;</a>
-        </nav>
+        </div>
       </div>
     </header>
 
     <main class="page-shell">
       <section class="hero" aria-labelledby="page-title">
-        <h1 id="page-title">Why did that order fill first?</h1>
-        <p class="hero-deck">Price-time priority on a C++17 limit order book, replayed one event at a time.</p>
+        <h1 id="page-title">Order by order.</h1>
+        <p class="hero-deck" id="hero-deck">Price-time priority on a C++17 limit order book. Drag the 3D stage to inspect queues, fills, and memory layouts.</p>
       </section>
 
-      <form class="panel parameter-panel" id="parameter-panel" hidden>
-        <h2 class="panel-label">Parameters</h2>
-        <div class="parameter-grid">
-          <label>First buy size<input id="param-buy1-size" type="number" min="1" max="999" step="1" value="3"></label>
-          <label>Second buy size<input id="param-buy2-size" type="number" min="1" max="999" step="1" value="2"></label>
-          <label>Second buy price<input id="param-buy2-price" type="number" min="1" max="9999" step="1" value="100"></label>
-          <label>Sell price<input id="param-sell-price" type="number" min="1" max="9999" step="1" value="100"></label>
-          <label>Sell size<input id="param-sell-size" type="number" min="1" max="999" step="1" value="4"></label>
-          <label>Sell type
-            <select id="param-sell-type">
-              <option value="LIMIT">Limit</option>
+      <section class="panel stage-card" aria-label="Interactive order book studio">
+        <div class="stage-toolbar">
+          <!-- Plate 01: Replay trace switcher -->
+          <div class="toolbar-group" id="toolbar-replay">
+            <div class="segmented" role="group" aria-label="Replay scenario">
+              <button class="seg-btn" type="button" data-trace="default" aria-pressed="true">As written</button>
+              <button class="seg-btn" type="button" data-trace="queue-position" aria-pressed="false">Order 1 re-sent</button>
+              <button class="seg-btn" type="button" data-trace="rejections" aria-pressed="false">Refusals</button>
+            </div>
+            <button class="chip-btn" id="toggle-params-btn" type="button" hidden aria-expanded="false">Live C++ Params</button>
+          </div>
+
+          <!-- Plate 02: Live Matcher presets -->
+          <div class="toolbar-group" id="toolbar-live" hidden>
+            <div class="preset-strip" role="group" aria-label="Live matcher presets">
+              <button class="chip-btn" type="button" data-preset="seed">Seed Book</button>
+              <button class="chip-btn" type="button" data-preset="sweep">Sweep 3 Levels</button>
+              <button class="chip-btn" type="button" data-preset="queue-jump">Queue Jump</button>
+              <button class="chip-btn" type="button" data-preset="fok-bounce">FOK Bounce</button>
+              <button class="chip-btn" type="button" data-preset="post-only">Post-Only Guard</button>
+              <button class="chip-btn flow-btn" id="flow-toggle-btn" type="button" aria-pressed="false">Order Flow</button>
+              <button class="chip-btn subtle" type="button" data-preset="clear">Clear</button>
+            </div>
+          </div>
+
+          <!-- Plate 03: C++17 Backend switcher -->
+          <div class="toolbar-group" id="toolbar-backends" hidden>
+            <div class="segmented" role="group" aria-label="C++17 storage backend">
+              <button class="seg-btn" type="button" data-backend="baseline" aria-pressed="false">OrderBook (map + list)</button>
+              <button class="seg-btn" type="button" data-backend="pooled" aria-pressed="true">PooledOrderBook (slab)</button>
+              <button class="seg-btn" type="button" data-backend="ladder" aria-pressed="false">LadderOrderBook (bitset)</button>
+            </div>
+          </div>
+
+          <!-- Shared View / Camera controls -->
+          <div class="toolbar-right">
+            <div class="segmented compact" id="view-switch" role="group" aria-label="Stage projection">
+              <button class="seg-btn" type="button" data-view="3d" aria-pressed="true">3D Iso</button>
+              <button class="seg-btn" type="button" data-view="2d" aria-pressed="false">2D Ladder</button>
+            </div>
+            <button class="chip-btn subtle" id="reset-cam-btn" type="button" title="Reset 3D camera (R or double-click)">Reset Cam</button>
+          </div>
+        </div>
+
+        <!-- Optional Live C++ Parameter Panel (shown only when /api/trace is available) -->
+        <form class="parameter-panel" id="parameter-panel" hidden>
+          <div class="parameter-grid">
+            <label>First buy size<input id="param-buy1-size" type="number" min="1" max="999" step="1" value="3"></label>
+            <label>Second buy size<input id="param-buy2-size" type="number" min="1" max="999" step="1" value="2"></label>
+            <label>Second buy price<input id="param-buy2-price" type="number" min="1" max="9999" step="1" value="100"></label>
+            <label>Sell price<input id="param-sell-price" type="number" min="1" max="9999" step="1" value="100"></label>
+            <label>Sell size<input id="param-sell-size" type="number" min="1" max="999" step="1" value="4"></label>
+            <label>Sell type
+              <select id="param-sell-type">
+                <option value="LIMIT">Limit</option>
+                <option value="MARKET">Market</option>
+                <option value="IOC">Immediate or cancel</option>
+                <option value="FOK">Fill or kill</option>
+                <option value="POST_ONLY">Post only</option>
+              </select>
+            </label>
+          </div>
+          <label class="parameter-toggle"><input id="param-modify" type="checkbox"> Modify buy order 1 first (cancel-replace)</label>
+        </form>
+
+        <!-- Telemetry Strip -->
+        <div class="telemetry-bar" id="telemetry-bar" aria-live="polite">
+          <div class="telemetry-pills" id="telemetry-pills"></div>
+          <p class="best-prices" id="best-prices">No resting orders</p>
+        </div>
+
+        <!-- Primary Visual Canvas Area -->
+        <div class="stage-viewport" id="stage-viewport">
+          <svg
+            class="iso-stage"
+            id="iso-stage"
+            viewBox="0 0 920 436"
+            role="img"
+            aria-label="Interactive 3D isometric order book stage"
+          >
+            <g class="viz-scene" id="viz-scene"></g>
+            <g class="viz-fx" id="viz-fx" pointer-events="none"></g>
+            <g class="viz-hud" id="viz-hud" pointer-events="none"></g>
+          </svg>
+
+          <!-- 2D Ladder View (powered by trace.mjs) -->
+          <div class="ladder-stage" id="ladder-stage" hidden>
+            <div class="price-table" role="table" aria-label="Resting orders in queue order and cumulative depth by price">
+              <div class="book-columns" role="row">
+                <span role="columnheader">Buy queue · oldest first</span>
+                <span class="price-heading" role="columnheader">Price</span>
+                <span class="ask-heading" role="columnheader">Sell queue · oldest first</span>
+              </div>
+              <div class="ladder-wrap" id="ladder-wrap">
+                <svg class="depth-chart" id="depth-chart" aria-hidden="true"></svg>
+                <div class="price-ladder" id="price-ladder" role="rowgroup"></div>
+              </div>
+              <div class="depth-axis" aria-hidden="true">
+                <span class="axis-scale buy-axis" id="bid-axis"></span>
+                <span class="axis-scale sell-axis" id="ask-axis"></span>
+              </div>
+            </div>
+            <div class="book-foot">
+              <span class="axis-caption">Cumulative depth from touch<span class="caption-note" id="delta-note"> · &minus; marks size filled</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Order Contextual Bar (Live Matcher click-on-block) -->
+        <div class="order-action-bar" id="order-action-bar" hidden>
+          <span class="order-action-summary" id="order-action-summary"></span>
+          <div class="order-action-buttons">
+            <button class="chip-btn" type="button" id="act-resend">Re-send (Queue Jump)</button>
+            <button class="chip-btn" type="button" id="act-price-up">Price +1</button>
+            <button class="chip-btn" type="button" id="act-price-down">Price -1</button>
+            <button class="chip-btn danger" type="button" id="act-cancel">Cancel Order</button>
+            <button class="chip-btn subtle" type="button" id="act-dismiss">Close</button>
+          </div>
+        </div>
+
+        <!-- Dock 01: Replay Step Tape + Transport -->
+        <div class="stage-dock" id="dock-replay">
+          <nav class="tape-bar" id="tape-bar" aria-label="Replay steps">
+            <ol class="event-list" id="event-list" aria-label="Replay steps"></ol>
+          </nav>
+
+          <div class="transport" aria-label="Replay controls">
+            <div class="transport-buttons">
+              <button class="control-button" id="previous-button" type="button" aria-label="Previous event">&larr;</button>
+              <button class="control-button play-button" id="play-button" type="button" aria-label="Play replay">Play</button>
+              <button class="control-button" id="next-button" type="button" aria-label="Next event">&rarr;</button>
+            </div>
+            <label class="progress-control" for="step-slider">
+              <span class="visually-hidden">Replay position</span>
+              <input id="step-slider" type="range" min="0" max="0" value="0" step="1" aria-valuetext="Start of replay">
+            </label>
+            <p class="step-counter"><span class="step-number" id="step-number">0 / 0</span></p>
+            <p class="transport-foot"><span class="keyboard-hint"><kbd>Space</kbd><kbd>&larr;</kbd><kbd>&rarr;</kbd><kbd>R</kbd></span></p>
+          </div>
+        </div>
+
+        <!-- Dock 02: Live Matcher Order Desk -->
+        <form class="stage-dock order-desk" id="dock-live" hidden>
+          <div class="desk-field">
+            <span class="desk-label">Side</span>
+            <div class="segmented compact" role="group" aria-label="Order side">
+              <button class="seg-btn bid-tone" type="button" data-side="BUY" aria-pressed="true">Buy</button>
+              <button class="seg-btn ask-tone" type="button" data-side="SELL" aria-pressed="false">Sell</button>
+            </div>
+          </div>
+
+          <label class="desk-field">
+            <span class="desk-label">Type</span>
+            <select id="live-type">
+              <option value="LIMIT_GTC">Limit (GTC)</option>
               <option value="MARKET">Market</option>
-              <option value="IOC">Immediate or cancel</option>
-              <option value="FOK">Fill or kill</option>
-              <option value="POST_ONLY">Post only</option>
+              <option value="IOC">Limit IOC</option>
+              <option value="FOK">Limit FOK</option>
+              <option value="POST_ONLY">Post-Only</option>
             </select>
           </label>
-        </div>
-        <label class="parameter-toggle"><input id="param-modify" type="checkbox"> Modify buy order 1 first</label>
-        <p class="parameter-note">Replayed live by the C++ matcher. Modifying cancels and replaces, moving order 1 to the back of its queue.</p>
-      </form>
 
-      <section class="workbench" aria-label="Price-time matching replay">
-        <nav class="tape-bar" aria-label="Replay steps">
-          <ol class="event-list" id="event-list" aria-label="Replay steps"></ol>
-        </nav>
-
-        <section class="panel book-panel" aria-labelledby="book-title">
-          <div class="panel-heading book-heading">
-            <h2 class="panel-label" id="book-title">Order book</h2>
-            <p class="best-prices" id="best-prices">No resting orders</p>
-          </div>
-
-          <div class="price-table" role="table" aria-label="Resting orders in queue order and cumulative depth by price">
-            <div class="book-columns" role="row">
-              <span role="columnheader">Buy queue · oldest first</span>
-              <span class="price-heading" role="columnheader">Price</span>
-              <span class="ask-heading" role="columnheader">Sell queue · oldest first</span>
-            </div>
-            <div class="ladder-wrap" id="ladder-wrap">
-              <svg class="depth-chart" id="depth-chart" aria-hidden="true"></svg>
-              <div class="price-ladder" id="price-ladder" role="rowgroup"></div>
-            </div>
-            <div class="depth-axis" aria-hidden="true">
-              <span class="axis-scale buy-axis" id="bid-axis"></span>
-              <span class="axis-scale sell-axis" id="ask-axis"></span>
-            </div>
-          </div>
-
-          <div class="book-foot">
-            <span class="axis-caption">Cumulative depth from touch<span class="caption-note" id="delta-note"> · &minus; marks size filled</span></span>
-          </div>
-        </section>
-
-        <section class="transport" aria-label="Replay controls">
-          <div class="transport-buttons">
-            <button class="control-button" id="previous-button" type="button" aria-label="Previous event">&larr;</button>
-            <button class="control-button play-button" id="play-button" type="button" aria-label="Play replay">Play</button>
-            <button class="control-button" id="next-button" type="button" aria-label="Next event">&rarr;</button>
-          </div>
-          <label class="progress-control" for="step-slider">
-            <span class="visually-hidden">Replay position</span>
-            <input id="step-slider" type="range" min="0" max="0" value="0" step="1" aria-valuetext="Start of replay">
+          <label class="desk-field num-field" id="live-price-wrap">
+            <span class="desk-label">Price</span>
+            <input id="live-price" type="number" min="90" max="115" step="1" value="100">
           </label>
-          <p class="step-counter"><span class="step-number" id="step-number">0 / 0</span></p>
-          <p class="transport-foot"><span class="keyboard-hint"><kbd>&larr;</kbd><kbd>&rarr;</kbd></span></p>
-        </section>
 
-        <div class="readout-grid">
-          <section class="panel selected-panel" aria-labelledby="selected-title" aria-live="polite" aria-atomic="true">
-            <h2 class="panel-label" id="selected-title">Starting position</h2>
-            <p class="event-summary" id="event-summary">The book starts empty. Step through to watch orders queue and match.</p>
-            <p class="event-explanation" id="event-explanation">Better prices go first; at the same price, older orders go first.</p>
-            <p class="prediction" id="prediction">
-              <span class="prediction-label">Predict</span>
-              <span id="prediction-text"></span>
-            </p>
-          </section>
+          <label class="desk-field num-field">
+            <span class="desk-label">Qty</span>
+            <input id="live-qty" type="number" min="1" max="50" step="1" value="3">
+          </label>
 
-          <section class="panel trades-panel" aria-labelledby="trades-title">
-            <h2 class="panel-label" id="trades-title">Fills on this step</h2>
-            <p class="empty-trades" id="empty-trades">No fill on this step.</p>
-            <ol class="trade-list" id="trade-list" aria-label="Fills created by the selected event"></ol>
-          </section>
-        </div>
+          <button class="control-button play-button desk-submit" id="live-submit" type="submit">Submit Order</button>
+          <span class="desk-hint">Click any price on the spine or resting block to act</span>
+        </form>
 
-        <section class="panel history-panel" aria-label="Cumulative depth history">
-          <div class="history-header">
-            <h2 class="panel-label">Depth over events</h2>
-            <span class="history-legend" aria-hidden="true">
-              <span class="legend-item"><span class="legend-swatch legend-swatch-bid"></span>Bids</span>
-              <span class="legend-item"><span class="legend-swatch legend-swatch-ask"></span>Asks</span>
-            </span>
+        <!-- Dock 03: C++17 Backend Memory Controls -->
+        <div class="stage-dock backend-dock" id="dock-backends" hidden>
+          <div class="backend-ops">
+            <button class="control-button play-button" type="button" id="bk-add-bid">+ Add Bid</button>
+            <button class="control-button" type="button" id="bk-add-ask">+ Add Ask</button>
+            <button class="control-button" type="button" id="bk-cancel-front">Cancel Front Bid</button>
+            <button class="control-button" type="button" id="bk-modify-front">Modify Front (Cancel-Replace)</button>
+            <button class="control-button" type="button" id="bk-reset">Reset Slab</button>
           </div>
-          <svg class="history-chart" id="depth-history-chart" role="img"></svg>
+          <p class="backend-op-log" id="bk-op-log">7 resting orders across 6 price levels</p>
+        </div>
+      </section>
+
+      <!-- Synchronized Readout Row -->
+      <div class="readout-grid" id="readout-grid">
+        <section class="panel selected-panel" aria-labelledby="selected-title" aria-live="polite" aria-atomic="true">
+          <h2 class="panel-label" id="selected-title">Starting position</h2>
+          <p class="event-summary" id="event-summary">The book starts empty. Step through to watch orders queue and match.</p>
+          <p class="event-explanation" id="event-explanation">Better prices go first; at the same price, older orders go first.</p>
+          <p class="prediction" id="prediction">
+            <span class="prediction-label">Next</span>
+            <span id="prediction-text"></span>
+          </p>
         </section>
+
+        <section class="panel trades-panel" aria-labelledby="trades-title">
+          <h2 class="panel-label" id="trades-title">Fills on this step</h2>
+          <p class="empty-trades" id="empty-trades">No fill on this step.</p>
+          <ol class="trade-list" id="trade-list" aria-label="Fills created by the selected event"></ol>
+        </section>
+      </div>
+
+      <!-- Depth Over Events Chart (Replay & Live) -->
+      <section class="panel history-panel" id="history-panel" aria-label="Cumulative depth history">
+        <div class="history-header">
+          <h2 class="panel-label">Depth over events</h2>
+          <span class="history-legend" aria-hidden="true">
+            <span class="legend-item"><span class="legend-swatch legend-swatch-bid"></span>Bids</span>
+            <span class="legend-item"><span class="legend-swatch legend-swatch-ask"></span>Asks</span>
+          </span>
+        </div>
+        <svg class="history-chart" id="depth-history-chart" role="img"></svg>
       </section>
 
       <!-- The code behind the numbers above, as a document: what each part is
            for, then the lines that do it. The text in every block is the source
            verbatim, and app.js adds the highlighting on top of it, so the file
            stays plain text that check-source.mjs can compare against src/. -->
-      <section class="panel code-panel" aria-labelledby="code-title">
-        <div class="code-band">
-          <div class="code-band-head">
-            <span class="band-index" aria-hidden="true">01 / 05</span>
-            <h2 class="band-label" id="code-title">Read the matcher</h2>
-          </div>
-          <p>Every queue, price, and fill above comes directly from <code>lob::OrderBook</code> via <code>orda_replay</code>.</p>
-        </div>
+      <details class="panel code-drawer">
+        <summary class="code-drawer-summary">
+          <span class="drawer-left">
+            <span class="band-index" aria-hidden="true">C++17</span>
+            <span class="drawer-title" id="code-title">Read the matcher</span>
+            <span class="drawer-sub">5 verified excerpts from <code>src/order_book.hpp</code> and <code>src/order_book.cpp</code></span>
+          </span>
+          <span class="drawer-caret" aria-hidden="true">Expand &darr;</span>
+        </summary>
 
         <div class="code-body">
           <div class="code-item">
@@ -213,7 +345,7 @@
             <p class="code-prose"><code>std::map</code> keeps the touch at <code>begin()</code> in O(log L), and <code>std::list</code> gives O(1) push-back, front fills, and iterator-backed cancels. Both are node-based, so every order allocates separately. The repository pairs this baseline against <code>pooled_order_book</code> (preallocated flat slab) and <code>ladder_order_book</code> (bounded price array) under differential tests.</p>
           </div>
         </div>
-      </section>
+      </details>
 
       <p class="load-error" id="load-error" role="alert" hidden></p>
     </main>
