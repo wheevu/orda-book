@@ -224,6 +224,10 @@ h1 {
   gap: 14px;
 }
 
+.workbench > * {
+  min-width: 0;
+}
+
 .tape-bar {
   overflow-x: auto;
   scrollbar-width: none;
@@ -1180,28 +1184,135 @@ kbd {
 @media (max-width: 780px) {
   .topbar-inner,
   .page-shell {
-    width: min(100% - 28px, 960px);
+    width: min(100% - 24px, 960px);
+  }
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 7px 0;
+    gap: 6px 10px;
+    min-height: 0;
+  }
+  .wordmark {
+    order: 1;
+    font-size: 13.5px;
+  }
+  .topbar-nav {
+    order: 2;
+    margin-left: auto;
+    gap: 10px;
+  }
+  .topbar-link {
+    font-size: 11px;
+  }
+  .intro-action {
+    order: 3;
+    flex: 1 0 100%;
+  }
+  .scenario-switch {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .scenario-button {
+    min-height: 24px;
+    padding: 3px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .page-shell {
+    padding: 18px 0 44px;
+  }
+  .hero {
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(1.45rem, 6vw, 1.95rem);
+    margin-bottom: 5px;
+  }
+  .hero-deck {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .workbench {
+    gap: 10px;
   }
   .event-list {
     justify-content: flex-start;
+    gap: 5px;
+  }
+  .event-choice {
+    padding: 5px 8px;
+    gap: 5px;
+    font-size: 11px;
+  }
+  .event-index {
+    font-size: 9.5px;
   }
   .readout-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
   .book-panel {
-    padding: 14px;
+    padding: 10px;
   }
-  .book-row {
-    grid-template-columns: minmax(105px, 1fr) minmax(36px, 0.45fr) 64px minmax(36px, 0.45fr) minmax(105px, 1fr);
+  .panel-label {
+    font-size: 10px;
   }
-  .depth-axis {
-    grid-template-columns: minmax(105px, 1fr) minmax(36px, 0.45fr) 64px minmax(36px, 0.45fr) minmax(105px, 1fr);
+  .book-summary {
+    font-size: 10.5px;
+    padding: 3px 7px;
   }
   .book-columns {
-    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr);
+    font-size: 10px;
+  }
+  .book-row {
+    grid-template-columns: minmax(0, 1fr) 24px 52px 24px minmax(0, 1fr);
+    min-height: 36px;
+  }
+  .depth-axis {
+    grid-template-columns: minmax(0, 1fr) 24px 52px 24px minmax(0, 1fr);
+    font-size: 9.5px;
   }
   .side-cell {
-    padding: 6px 8px;
+    padding: 4px 5px;
+  }
+  .price-cell {
+    font-size: 11.5px;
+  }
+  .ticket {
+    font-size: 10px;
+    padding: 2px 5px;
+  }
+  .depth-caption {
+    font-size: 10.5px;
+  }
+  .transport-bar,
+  .playback-bar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .transport-bar button,
+  .playback-bar button {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .story-panel,
+  .readout-panel {
+    padding: 12px;
+  }
+  .story-panel h2,
+  .readout-panel h2 {
+    font-size: 14.5px;
+  }
+  .story-panel p,
+  .readout-panel p {
+    font-size: 12.5px;
+  }
+  .kbd-hint,
+  .keys {
+    display: none;
   }
 }
 

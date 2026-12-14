@@ -479,7 +479,7 @@ function renderDepthChart(previousFrame, animate, reveal = false) {
       line.setAttribute("x2", xOf(after).toFixed(2));
       line.setAttribute("y1", y.toFixed(2));
       line.setAttribute("y2", y.toFixed(2));
-      line.style.animationDelay = `${swept * 90}ms`;
+      line.style.animationDelay = `${swept * 135}ms`;
       sweeps.append(line);
       swept += 1;
     }
@@ -661,7 +661,7 @@ function renderTrades(frame, animate) {
   emptyTrades.hidden = frame.trades.length > 0;
   for (const [index, trade] of frame.trades.entries()) {
     const item = node("li", "trade-item");
-    if (animate) item.style.animationDelay = `${460 + index * 130}ms`;
+    if (animate) item.style.animationDelay = `${640 + index * 185}ms`;
     const restingSide = trade.aggressorSide === "BUY" ? "sell" : "buy";
     item.append(
       node("span", "trade-index", String(index + 1).padStart(2, "0")),
@@ -824,7 +824,7 @@ function startPlayback() {
     }
     setStep(currentStep + 1, { animate: true, keepPlayback: true });
     if (currentStep === frames.length - 1) stopPlayback();
-  }, 1050);
+  }, 1500);
 }
 
 previousButton.addEventListener("click", () => setStep(currentStep - 1));
