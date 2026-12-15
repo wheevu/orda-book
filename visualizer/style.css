@@ -1375,6 +1375,29 @@ kbd {
     min-height: 250px;
   }
 
+  .stage-viewport:has(.iso-stage:not([hidden])) {
+    min-height: 0;
+  }
+
+  .iso-stage:not([hidden]) {
+    height: clamp(220px, 65vw, 340px);
+    max-height: none;
+  }
+
+  .iso-stage .viz-draft-chrome { visibility: hidden; }
+  .iso-stage .viz-iso-label { font-size: 11px; }
+  .stage-viewport:has(.iso-stage:not([hidden]))::after {
+    content: "Drag to orbit · Reset Cam to restore";
+    display: block;
+    padding: 0 12px 10px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .stage-toolbar .seg-btn,
+  .stage-toolbar .chip-btn { min-height: 36px; }
+
   .stage-dock {
     padding: 10px 12px;
   }

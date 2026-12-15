@@ -206,6 +206,7 @@ export function attachOrbitDrag(svg, cam, onUpdate, opts = {}) {
   let startY = 0;
   let startYaw = 0;
   let startPitch = 0;
+  let horizontalSign = -1;
   let snapRaf = null;
 
   const minPitch = opts.minPitch ?? 0.28;
@@ -232,6 +233,8 @@ export function attachOrbitDrag(svg, cam, onUpdate, opts = {}) {
     startY = e.clientY;
     startYaw = cam.state.yaw;
     startPitch = cam.state.pitch;
+    // Direct touch follows the finger; mouse/pen keep the original orbit direction.
+    horizontalSign = e.pointerType === "touch" ? 1 : -1;
   };
 
   const onMove = (e) => {
@@ -246,7 +249,7 @@ export function attachOrbitDrag(svg, cam, onUpdate, opts = {}) {
       document.body.classList.add("is-orbiting");
       window.getSelection?.()?.removeAllRanges();
     }
-    cam.state.yaw = Math.max(minYaw, Math.min(maxYaw, startYaw - dx * 0.0072));
+    cam.state.yaw = Math.max(minYaw, Math.min(maxYaw, startYaw + horizontalSign * dx * 0.0072));
     cam.state.pitch = Math.max(minPitch, Math.min(maxPitch, startPitch + dy * 0.0052));
     onUpdate();
   };

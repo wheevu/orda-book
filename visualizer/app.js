@@ -2078,6 +2078,9 @@ function renderAll(opts = {}) {
 
   const show3d = plate === "backends" || state.view === "3d";
   dom["iso-stage"].toggleAttribute("hidden", !show3d);
+  // The book fits a tighter frame on phones; storage diagrams retain their full frame.
+  const compactStage = window.matchMedia("(max-width: 600px)").matches && plate !== "backends";
+  dom["iso-stage"].setAttribute("viewBox", compactStage ? "60 0 800 436" : "0 0 920 436");
   dom["ladder-stage"].toggleAttribute("hidden", show3d);
   dom["reset-cam-btn"].hidden = !show3d;
 
@@ -2639,6 +2642,7 @@ async function init() {
   bindDom();
   highlightCodeBlocks();
   wireEvents();
+  window.matchMedia("(max-width: 600px)").addEventListener("change", () => renderAll({ keepFx: true }));
   await loadStaticTrace("default");
   probeLiveApi();
 }
